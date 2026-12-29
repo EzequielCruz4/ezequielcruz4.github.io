@@ -1,80 +1,41 @@
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10231c">
-  <meta name="description" content="Portfólio de Ezequiel Cruz: desenvolvimento de software, interfaces e melhoria contínua. Conheça minha contribuição no Calme e o projeto Pokédex em .NET MAUI.">
-  <meta property="og:title" content="Ezequiel Cruz — Desenvolvimento & Interfaces">
-  <meta property="og:description" content="Interfaces claras. Código com propósito. Projetos selecionados e a contribuição de Ezequiel Cruz em cada um.">
-  <meta property="og:type" content="website">
-  <meta property="og:locale" content="pt_BR">
-  <title>Ezequiel Cruz — Desenvolvimento & Interfaces</title>
-  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
-  <link rel="stylesheet" href="assets/style.css">
-  <script src="assets/content.js" defer></script>
-  <script src="assets/app.js" defer></script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#ecf0ff">
+<meta name="description" content="Ezequiel Cruz — desenvolvimento de software, dados e automação. Projetos e trajetória.">
+<meta property="og:title" content="Ezequiel Cruz — Software, dados e automação"><meta property="og:description" content="Da ideia à solução: projetos, experiências e código."><meta property="og:type" content="website">
+<title>Ezequiel Cruz — Desenvolvimento, Dados e Automação</title>
+<link rel="icon" type="image/svg+xml" href="assets/favicon.svg"><link rel="stylesheet" href="assets/style.css">
+<script defer src="assets/activity.js"></script><script defer src="assets/app.js"></script>
 </head>
 <body>
-  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
-  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
-    <symbol id="arrow-right" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
-    <symbol id="github" viewBox="0 0 24 24"><path d="M9 19c-4.3 1.3-4.3-2.1-6-2.6M15 22v-3.9c0-1.1-.1-1.7-.6-2.2 3.4-.4 7-1.7 7-7.5 0-1.6-.6-3-1.6-4.1.2-.4.7-2-.2-4.1 0 0-1.3-.4-4.4 1.6a15.2 15.2 0 0 0-8 0C4.2-.2 2.8.2 2.8.2c-.9 2.1-.4 3.7-.2 4.1A6 6 0 0 0 1 8.4c0 5.8 3.6 7.1 7 7.5-.4.4-.7 1-.7 2V22" transform="translate(1 1) scale(.91)"/></symbol>
-    <symbol id="leaf" viewBox="0 0 32 32"><path d="M24.5 6.5c-11-1-20 6-17 14 7 8 20-1 17-14ZM7.5 26c3-8 7.5-12 13.5-16"/></symbol>
-    <symbol id="copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V4H4v12h4"/></symbol>
-    <symbol id="database" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 4 16 4 16 0V5M4 12c0 4 16 4 16 0"/></symbol>
-  </svg>
-  <header class="site-header">
-    <div class="container navigation">
-      <a class="wordmark" href="#inicio">Ezequiel Cruz<span>.</span></a>
-      <button class="menu-toggle" type="button" aria-label="Abrir menu" aria-controls="main-nav" aria-expanded="false"><span></span><span></span></button>
-      <nav id="main-nav" aria-label="Menu principal">
-        <a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#tecnologias">Conhecimentos</a><a class="nav-contact" href="#contato">Contato <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
-      </nav>
-    </div>
-  </header>
-  <main id="conteudo">
-    <section class="hero" id="inicio" aria-labelledby="hero-title">
-      <div class="container">
-        <div class="hero-top"><p class="eyebrow"><span class="status-dot"></span> DESENVOLVIMENTO & INTERFACES</p><span class="eyebrow hero-location">CAXIAS, MA · BRASIL</span></div>
-        <h1 id="hero-title"><span class="hero-line">Interfaces claras.</span><span class="hero-line emphasis">Código com propósito.</span></h1>
-        <div class="hero-bottom">
-          <p>Sou <strong>Ezequiel Cruz</strong>, estudante de ADS e jovem aprendiz de TPM na Heineken. Meu interesse está no encontro entre <strong>interfaces, desenvolvimento e melhoria contínua.</strong></p>
-          <div class="hero-actions"><a class="button button-primary" href="#projetos">Conheça meu trabalho <svg class="icon" aria-hidden="true"><use href="#arrow-right"/></svg></a><a class="github-link" href="https://github.com/EzequielCruz4" target="_blank" rel="noopener noreferrer"><svg class="icon" aria-hidden="true"><use href="#github"/></svg> GitHub</a></div>
-        </div>
-        <div class="hero-context"><span>EM FORMAÇÃO <b>Análise e Desenvolvimento de Sistemas</b></span><span>NA PRÁTICA <b>TPM · Heineken</b></span><a href="#projetos">PROJETOS SELECIONADOS <span aria-hidden="true">↓</span></a></div>
-      </div>
-    </section>
-    <section class="work" id="projetos" aria-labelledby="work-title">
-      <div class="container">
-        <div class="section-heading"><div><p class="eyebrow section-label">01 / PROJETOS</p><h2 id="work-title">Trabalhos<br><span>selecionados.</span></h2></div><p class="section-description">O contexto de cada projeto,<br>as decisões de interface<br>e a minha contribuição.</p></div>
-        <div id="case-studies" class="case-studies"></div>
-        <noscript><article class="static-case"><h3>Calme</h3><p>Projeto em equipe de acolhimento emocional. Minha contribuição: interface e implementação do onboarding em .NET MAUI.</p></article><article class="static-case"><h3>Pokédex</h3><p>Cadastro e consulta de Pokémon com persistência em SQLite.</p><a href="https://github.com/EzequielCruz4/PokedexMAUI">Ver repositório da Pokédex</a></article></noscript>
-        <div class="work-footer"><p>As prévias de interface foram recriadas para apresentar os projetos.</p><a href="https://github.com/EzequielCruz4?tab=repositories" class="text-link" target="_blank" rel="noopener noreferrer">Outros estudos no GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
-      </div>
-    </section>
-    <section class="about" id="sobre" aria-labelledby="about-title"><div class="container about-layout">
-      <div><p class="eyebrow section-label">02 / SOBRE MIM</p><h2 id="about-title">Aprendo<br>construindo.</h2><p class="about-caption">Tecnologia e processos<br>fazem parte do meu dia a dia.</p></div>
-      <div class="about-content"><p class="about-lead">Gosto de entender um problema,<br>organizar as ideias e dar forma à solução.</p><p>Sou Ezequiel Francisco da Cruz Sousa. Curso <strong>Análise e Desenvolvimento de Sistemas na UNIFACEMA</strong> e venho desenvolvendo minha base em programação por meio de projetos acadêmicos e trabalho em equipe.</p><p>Como <strong>jovem aprendiz de TPM na Heineken</strong>, também aprendo sobre organização de processos e melhoria contínua. Estudo Administração no SENAI como parte dessa formação.</p><p>No desenvolvimento, tenho interesse especial por interfaces: pensar nos fluxos, manter uma linguagem visual consistente e transformar uma ideia em uma experiência compreensível.</p>
-        <div class="experience-list"><div><span class="experience-mark" aria-hidden="true"></span><div><span class="eyebrow">FORMAÇÃO</span><h3>Análise e Desenvolvimento de Sistemas</h3><p>UNIFACEMA · Em andamento</p></div></div><div><span class="experience-mark" aria-hidden="true"></span><div><span class="eyebrow">EXPERIÊNCIA ATUAL</span><h3>Jovem aprendiz de TPM</h3><p>Heineken · Administração no SENAI</p></div></div></div>
-      </div>
-    </div></section>
-    <section class="knowledge" id="tecnologias" aria-labelledby="knowledge-title"><div class="container">
-      <div class="section-heading"><div><p class="eyebrow section-label">03 / CONHECIMENTOS</p><h2 id="knowledge-title">Uma base em<br><span>desenvolvimento.</span></h2></div><p class="section-description">Tecnologias e práticas que fazem<br>parte dos meus estudos e projetos.</p></div>
-      <div class="knowledge-grid"><article><span class="knowledge-number">01</span><h3>Aplicações</h3><p>C# · .NET MAUI · XAML</p><span>Interfaces e lógica de aplicação.</span></article><article><span class="knowledge-number">02</span><h3>Interfaces</h3><p>UI · Fluxos · Guia de estilo</p><span>Organização visual e consistência.</span></article><article><span class="knowledge-number">03</span><h3>Dados</h3><p>SQLite · SQL · Modelagem</p><span>Estrutura e persistência local.</span></article><article><span class="knowledge-number">04</span><h3>Colaboração</h3><p>Git · GitHub · Documentação</p><span>Versionamento e trabalho em equipe.</span></article></div>
-      <p class="knowledge-note">Também estudo lógica e algoritmos com Python e C.</p>
-    </div></section>
-    <section class="contact" id="contato" aria-labelledby="contact-title"><div class="container">
-      <p class="eyebrow section-label">04 / CONTATO</p><div class="contact-layout"><h2 id="contact-title">Uma boa conversa<br>é um <span>bom começo.</span></h2><div><p>Para trocar ideias sobre tecnologia,<br>colaborar em projetos ou conversar.</p><a class="button button-primary" href="mailto:ezequielfcruzsousa@gmail.com">Vamos conversar <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div></div>
-      <div class="contact-links"><a href="mailto:ezequielfcruzsousa@gmail.com">ezequielfcruzsousa@gmail.com</a><div><a href="https://github.com/EzequielCruz4" target="_blank" rel="noopener noreferrer">GitHub <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a><button type="button" id="copy-email"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copiar e-mail</button></div></div>
-    </div></section>
-  </main>
-  <footer class="site-footer"><div class="container"><span>© <span id="year">2026</span> Ezequiel Cruz</span><span>Caxias, Maranhão.</span><a href="#inicio">Voltar ao topo ↑</a></div></footer>
-  <dialog id="case-dialog" class="case-dialog" aria-labelledby="dialog-title">
-    <div class="dialog-bar"><span class="eyebrow" id="dialog-label"></span><button type="button" class="dialog-close" id="dialog-close" aria-label="Fechar estudo de caso">✕</button></div>
-    <div class="dialog-body"><p class="eyebrow dialog-kicker" id="dialog-type"></p><h2 id="dialog-title"></h2><p class="dialog-summary" id="dialog-summary"></p><dl class="dialog-facts" id="dialog-facts"></dl><div class="dialog-section"><h3>Contexto</h3><p id="dialog-context"></p></div><div class="dialog-section"><h3>Minha contribuição</h3><p id="dialog-contribution"></p></div><div class="dialog-section"><h3>O que foi construído</h3><ul id="dialog-features"></ul></div><div class="dialog-section"><h3>Decisões do projeto</h3><div id="dialog-decisions"></div></div><div class="dialog-scope" id="dialog-scope"></div><div id="dialog-tags" class="tags"></div><a id="dialog-repository" class="button button-dark" href="https://github.com/EzequielCruz4" target="_blank" rel="noopener noreferrer">Ver repositório <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a></div>
-  </dialog>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-</body>
-</html>
+<a class="skip" href="#conteudo">Pular para o conteúdo</a>
+<header class="top"><div class="shell nav"><a class="wordmark" href="#inicio" aria-label="Ezequiel Cruz, início">ezequiel<span>.</span><small>PORTFÓLIO</small></a>
+<nav id="nav" aria-label="Navegação principal"><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#atividade">Atividade</a><a href="#contato">Contato</a></nav><div class="nav-tools"><button type="button" id="theme" class="circle" aria-label="Ativar tema escuro" title="Alternar tema">◐</button><button type="button" id="motion" class="circle" aria-label="Pausar animação" title="Controle de movimento">Ⅱ</button><button type="button" id="menu" class="circle menu" aria-label="Abrir menu" aria-controls="nav" aria-expanded="false">☰</button></div></div></header>
+<main id="conteudo">
+<section class="hero" id="inicio" aria-labelledby="hero-heading">
+<div class="shell hero-meta"><span class="eyebrow"><span class="orb"></span> SOFTWARE · DADOS · AUTOMAÇÃO</span><span class="eyebrow location">CAXIAS, MA · BRASIL</span></div>
+<div class="prism" id="prism"><canvas id="prismCanvas" aria-hidden="true"></canvas><div class="prism-fallback" aria-hidden="true"></div><div class="shell title-wrap"><h1 id="hero-heading">Ezequiel<br><span>Cruz.</span></h1><div class="signature" aria-hidden="true"><span>01</span><span class="fine-line"></span><span>PRISMA<br>DE IDEIAS</span></div></div><span class="prism-caption" id="prismHint">Passe o dedo sobre a luz para mudar seu fluxo.</span></div>
+<div class="shell introduction"><div><p class="hero-copy">Transformo ideias em <strong>software que resolve problemas reais.</strong></p></div><div><p>Estudo Análise e Desenvolvimento de Sistemas e trabalho com melhoria contínua, automação e dados. Gosto de entender o problema antes de construir a solução.</p><div class="actions"><a class="primary" href="#projetos">Explorar projetos <span aria-hidden="true">↗</span></a><a class="plain" href="https://github.com/EzequielCruz4" target="_blank" rel="noopener">GitHub <span aria-hidden="true">↗</span></a></div></div></div>
+</section>
+<section class="section work shell" id="projetos" aria-labelledby="work-heading">
+<div class="section-head"><span class="eyebrow">TRABALHOS SELECIONADOS</span><div class="section-heading"><h2 id="work-heading">Ideias em<br><em>movimento.</em></h2><p>Software pessoal e projetos em equipe. Cada trabalho tem um contexto, uma escolha técnica e algo aprendido.</p></div></div>
+<div class="work-explorer">
+<div class="project-controls"><div id="projectTabs" class="project-tabs" role="tablist" aria-label="Projetos"><button type="button" role="tab" id="p-cruix" data-project="0" aria-controls="projectPanel" aria-selected="true">Cruix</button><button type="button" role="tab" id="p-calme" data-project="1" aria-controls="projectPanel" aria-selected="false">Calme</button><button type="button" role="tab" id="p-salmus" data-project="2" aria-controls="projectPanel" aria-selected="false">Salmus</button><button type="button" role="tab" id="p-pokedex" data-project="3" aria-controls="projectPanel" aria-selected="false">Pokédex</button></div><div class="stepper"><button id="prev" type="button" aria-label="Projeto anterior">‹</button><span id="projectCount" aria-live="polite">01 / 04</span><button id="next" type="button" aria-label="Próximo projeto">›</button></div></div>
+<article class="project-panel" id="projectPanel" role="tabpanel" aria-labelledby="p-cruix" tabindex="0">
+<div class="project-scene" id="projectScene"><div class="scene-info"><span id="projectCategory">PROJETO PESSOAL</span><span>ILUSTRAÇÃO CONCEITUAL</span></div><div class="scene-graphic" id="sceneGraphic" aria-hidden="true"></div><span class="scene-shine"></span></div>
+<div class="project-content"><span class="eyebrow" id="projectStatus">Em desenvolvimento</span><h3 id="projectTitle">Cruix</h3><p id="projectDescription">Planejamento financeiro desktop para entender receitas, despesas, cartões e metas.</p><h4>Minha contribuição</h4><p id="projectContribution">Concepção do produto, desenvolvimento e evolução das regras financeiras e experiência de uso.</p><ul class="tags" id="projectTags"><li>C#</li><li>.NET</li><li>WPF</li><li>SQLite</li></ul><a class="plain repo-link" id="projectLink" href="#" hidden>Ver repositório <span aria-hidden="true">↗</span></a><p class="project-note" id="projectNote">Em homologação, sem release pública.</p></div>
+</article>
+<noscript><ul><li>Calme — <a href="https://github.com/isacGhilardi/Social-Anxiety">Aplicativo em equipe</a></li><li>Salmus — Plataforma acadêmica em equipe, código privado.</li><li>Pokédex — <a href="https://github.com/EzequielCruz4/PokedexMAUI">Projeto acadêmico</a></li></ul></noscript>
+</div>
+</section>
+<section class="about" id="sobre"><div class="shell about-grid"><div class="about-left"><div class="eyebrow">SOBRE MIM</div><h2>Curiosidade<br>que vira<br><em>prática.</em></h2><div class="about-art" aria-hidden="true"><div class="ring r1"></div><div class="ring r2"></div><div class="ring r3"></div><div class="about-core">E<span>.</span></div></div></div><div class="about-right"><p class="lead">Sou Ezequiel Cruz, estudante de Análise e Desenvolvimento de Sistemas na UNIFACEMA.</p><p>Minha aprendizagem passa por software, automações, bancos de dados e melhoria de processos. Na Heineken, minha experiência como jovem aprendiz de TPM me aproxima dos problemas que a tecnologia pode ajudar a enxergar e resolver.</p><p>Trabalho de forma colaborativa, com atenção às regras de negócio, testes e qualidade. Quero continuar criando produtos úteis, aprendendo com cada entrega.</p>
+<div class="skills"><article><span>01</span><div><h3>Software</h3><p>C# · .NET · JavaScript · TypeScript</p></div></article><article><span>02</span><div><h3>Dados e automação</h3><p>SQL · Power BI · Power Automate</p></div></article><article><span>03</span><div><h3>Engenharia e melhoria contínua</h3><p>Git · arquitetura · documentação · testes · TPM</p></div></article></div></div></div></section>
+<section class="section activity shell" id="atividade"><div class="section-head"><div class="eyebrow">CÓDIGO ABERTO / GITHUB</div><div class="section-heading"><h2>O processo<br><em>continua.</em></h2><p>Uma janela para a minha atividade pública recente no GitHub. O histórico completo fica disponível no perfil.</p></div></div>
+<div class="activity-box"><div class="activity-header"><strong>@EzequielCruz4</strong><span id="activityStatus" role="status">Carregando eventos públicos…</span></div><ol id="activityList" class="activity-list"></ol><noscript><p>Atividade disponível diretamente no GitHub.</p></noscript><a class="plain" href="https://github.com/EzequielCruz4#js-contribution-activity-description" target="_blank" rel="noopener">Ver atividade no GitHub <span aria-hidden="true">↗</span></a></div>
+</section>
+<section class="contact" id="contato"><div class="shell contact-grid"><div><span class="eyebrow">CONTATO</span><h2>Vamos<br><em>conversar.</em></h2></div><div><p>Para trocar ideias sobre desenvolvimento, dados, automação ou colaborações.</p><a class="contact-email" href="mailto:ezequielfcruzsousa@gmail.com">Enviar e-mail <span aria-hidden="true">↗</span></a><div class="social-links"><a href="https://github.com/EzequielCruz4" target="_blank" rel="noopener">GitHub</a><a href="https://www.linkedin.com/in/ezequielcruz4/" target="_blank" rel="noopener">LinkedIn</a></div></div></div></section>
+</main>
+<footer><div class="shell"><span>© <span id="year">2026</span> Ezequiel Cruz</span><span>Desenvolvimento · Dados · Automação</span><a href="#inicio">Voltar ao início ↑</a></div></footer>
+</body></html>

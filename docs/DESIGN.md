@@ -1,0 +1,4 @@
+# Prisma — identidade de Ezequiel Cruz
+Aprovada pelo mantenedor em 29/12/2026, após o protótipo interativo.
+O movimento de uma fita de luz refratada é a assinatura do portfólio; o nome é tipografia legível, não um logo de terceiro. O perfil do GitHub acompanha a linguagem com SVGs próprios e texto acessível. O site é o local da apresentação completa, o perfil é a entrada compacta.
+Escopo: hero interativo, preferências de tema/movimento, navegação e seleção de projetos, apresentação, atividade pública verificável do GitHub e contato. Manter site estático/buildless e acessível. Sem copiar a navegação giratória, bolhas, imagens ou código de Isac. Não publicar repositórios privados nem dados corporativos: Cruix descrição de trabalho em andamento, Salmus contribuição genérica sem link privado. Não usar logo Cruix como identidade pessoal. Sem métricas inventadas, sem dependências de terceiros obrigatórias.
