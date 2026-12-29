@@ -1,44 +1,219 @@
-'use strict';
 (() => {
-const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
-const reduced=matchMedia('(prefers-reduced-motion: reduce)'); let paused=reduced.matches, theme='light';
-try{theme=localStorage.getItem('ezequiel-prisma-theme')==='dark'?'dark':'light'}catch{}
-const canvas=$('#prismCanvas'), ctx=canvas.getContext('2d'), prism=$('#prism');let w=1,h=1,dpr=1,elapsed=0,last=performance.now(),onscreen=true,frame=0;
-const pointer={x:.53,y:.5,tx:.53,ty:.5,active:false,pulse:0};
-function updateTheme(){document.documentElement.dataset.theme=theme;$('#theme').setAttribute('aria-label',theme==='dark'?'Ativar tema claro':'Ativar tema escuro');$('#theme').textContent=theme==='dark'?'☀':'◐';try{localStorage.setItem('ezequiel-prisma-theme',theme)}catch{}draw()}
-function updateMotion(){document.documentElement.classList.toggle('reduced',paused);$('#motion').textContent=paused?'▶':'Ⅱ';$('#motion').setAttribute('aria-label',paused?'Ativar animação':'Pausar animação');$('#motion').setAttribute('aria-pressed',String(paused));$('#prismHint').textContent=paused?'Movimento pausado.':'Toque ou passe o cursor sobre a luz.';if(paused){cancelAnimationFrame(frame);frame=0;draw()}else schedule()}
-function resize(){const box=prism.getBoundingClientRect();w=Math.max(1,box.width);h=Math.max(1,box.height);dpr=Math.min(window.devicePixelRatio||1,1.75);canvas.width=Math.floor(w*dpr);canvas.height=Math.floor(h*dpr);draw()}
-function colorAt(i,light=false){const palettes=light?['#ec82c5','#7b75ff','#416ae2','#b0caff','#f3d2fd']:['#f08acb','#9271e9','#355bff','#8eaeff','#d8c1fa'];return palettes[i%palettes.length]}
-function draw(){if(!ctx)return;ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);const t=elapsed*.00062,dark=theme==='dark';const px=pointer.x,py=pointer.y;let glow=ctx.createRadialGradient(w*.78,h*.38,0,w*.78,h*.38,w*.63);glow.addColorStop(0,dark?'#6d5bf83d':'#9eafff6b');glow.addColorStop(1,'transparent');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
- // A pair of original continuous fields. No readbacks, no dependency, bounded pixel density.
- const narrow=w<650, N=narrow?42:66, amp=h*(narrow?.23:.28);
- for(let group=0;group<2;group++){
-   let off=group*.6,opacity=group?.24:.58;
-   for(let i=0;i<N;i++){let z=i/(N-1);ctx.beginPath();ctx.strokeStyle=colorAt((i+group*2)%5,dark);ctx.lineWidth=1.2+Math.sin(z*Math.PI)*(narrow?1.7:2.6);ctx.globalAlpha=opacity*(.28+.72*Math.sin(Math.PI*z));for(let x=-30;x<=w+30;x+=narrow?7:8){let u=x/w,fall=Math.exp(-Math.pow((u-px)*5.4,2)),bend=(pointer.active?1:0)*fall*(py-.5)*h*.32;let pulse=pointer.pulse*Math.exp(-Math.pow((u-px)*8,2))*Math.sin(u*28-t*2)*h*.15;
-   let wave=Math.sin(u*5.6+t+z*2.3+off)*amp + Math.cos(u*9.1-t*.8+z*4+off)*h*.087;let spread=(z-.5)*h*(.38+.21*Math.sin(u*5+t*.8));let y=h*(group?.57:.50)+wave+spread+bend+pulse - h*.16*(u-.5);if(x===-30)ctx.moveTo(x,y);else ctx.lineTo(x,y)}ctx.stroke()}
- }
- ctx.globalAlpha=1;if(pointer.pulse>.02){ctx.beginPath();ctx.strokeStyle=dark?'#e7ddff':'#566ce9';ctx.globalAlpha=pointer.pulse*.3;ctx.lineWidth=1.5;ctx.arc(pointer.x*w,pointer.y*h,(1-pointer.pulse)*115+12,0,Math.PI*2);ctx.stroke();ctx.globalAlpha=1}
-}
-function schedule(){if(!frame&&!paused&&onscreen&&!document.hidden){last=performance.now();frame=requestAnimationFrame(tick)}}
-function tick(now){frame=0;elapsed+=Math.min(60,now-last);last=now;pointer.x+=(pointer.tx-pointer.x)*.075;pointer.y+=(pointer.ty-pointer.y)*.075;pointer.pulse*=.965;draw();schedule()}
-function track(e){let r=prism.getBoundingClientRect();pointer.tx=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));pointer.ty=Math.min(1,Math.max(0,(e.clientY-r.top)/r.height));pointer.active=true;if(e.type==='pointerdown'){pointer.pulse=1;if(!paused&&e.pointerType==='touch')setTimeout(()=>{pointer.active=false;pointer.tx=.53;pointer.ty=.5},800)}if(!paused)schedule()}
-prism.addEventListener('pointermove',track,{passive:true});prism.addEventListener('pointerdown',track,{passive:true});prism.addEventListener('pointerleave',()=>{pointer.active=false;pointer.tx=.53;pointer.ty=.5});
-new ResizeObserver(resize).observe(prism);if('IntersectionObserver' in window)new IntersectionObserver(([e])=>{onscreen=e.isIntersecting;if(onscreen)schedule();else{cancelAnimationFrame(frame);frame=0}},{threshold:.03}).observe(prism);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(frame);frame=0}else schedule()});
-$('#theme').addEventListener('click',()=>{theme=theme==='dark'?'light':'dark';updateTheme()});$('#motion').addEventListener('click',()=>{paused=!paused;updateMotion()});reduced.addEventListener?.('change',e=>{if(e.matches){paused=true;updateMotion()}});updateTheme();resize();updateMotion();
-const menu=$('#menu'),nav=$('#nav');function closeMenu(){menu.setAttribute('aria-expanded','false');menu.setAttribute('aria-label','Abrir menu');nav.classList.remove('open')}
-menu.addEventListener('click',()=>{let open=menu.getAttribute('aria-expanded')!=='true';menu.setAttribute('aria-expanded',String(open));menu.setAttribute('aria-label',open?'Fechar menu':'Abrir menu');nav.classList.toggle('open',open)});nav.addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});document.addEventListener('keydown',e=>{if(e.key==='Escape')closeMenu()});
-const projects=[
-{title:'Cruix',category:'PROJETO PESSOAL',status:'Em desenvolvimento',description:'Aplicativo desktop de planejamento financeiro pessoal. Reúne receitas, despesas, cartões, metas e projeções de caixa, com armazenamento local.',contribution:'Concepção, desenvolvimento e evolução do produto, das regras financeiras à experiência desktop.',tags:['C#','.NET','WPF','SQLite'],note:'Em evolução e homologação. Código ainda privado.'},
-{title:'Calme',category:'APLICATIVO EM EQUIPE',status:'Projeto acadêmico',description:'Aplicativo de apoio à ansiedade social, com check-in emocional, exercícios de respiração e histórico local.',contribution:'Contribuição no desenvolvimento do aplicativo, incluindo interface, fluxo de entrada e experiência de uso. O projeto é fruto do trabalho da equipe.',tags:['C#','.NET MAUI','XAML','SQLite'],url:'https://github.com/isacGhilardi/Social-Anxiety',note:'Repositório público da equipe.'},
-{title:'Salmus',category:'PLATAFORMA EM EQUIPE',status:'Em desenvolvimento',description:'Plataforma institucional e acadêmica, voltada à organização de informações e processos.',contribution:'Colaboração no desenvolvimento web, infraestrutura, versionamento e revisão de código, respeitando os limites e responsabilidades da equipe.',tags:['TypeScript','React','Node.js','Docker'],note:'Projeto em equipe; código privado.'},
-{title:'Pokédex',category:'PROJETO ACADÊMICO',status:'Aplicativo de estudo',description:'Aplicação para cadastrar, pesquisar e organizar uma coleção com persistência local.',contribution:'Modelagem dos registros, desenvolvimento das telas e integração com o banco de dados SQLite.',tags:['C#','.NET MAUI','XAML','SQLite'],url:'https://github.com/EzequielCruz4/PokedexMAUI',note:'Repositório público.'}
-];let index=0;const tabs=$$('#projectTabs button'),scene=$('#projectScene'),panel=$('#projectPanel');
-function illustration(i){const base='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 490 320" role="presentation">';switch(i){
-case 0:return base+'<rect x="30" y="37" width="430" height="246" rx="15" fill="#101429"/><rect x="30" y="37" width="430" height="31" rx="15" fill="#1b2040"/><circle cx="48" cy="52" r="3" fill="#b39bff"/><circle cx="59" cy="52" r="3" fill="#7386e8"/><path d="M44 91H104M44 110H88M44 130H94M44 149H88M44 169H101" stroke="#566184" stroke-width="4" stroke-linecap="round"/><path d="M121 70V283" stroke="#343d5e"/><rect x="140" y="87" width="298" height="58" rx="8" fill="#202744"/><text x="153" y="105" fill="#a4b2f9" font-size="10" font-family="Arial" font-weight="700">CRUIX FLOW</text><path d="M154 127H203M247 127H290M332 127H423" stroke="#aac1ef" stroke-width="7" stroke-linecap="round" opacity=".5"/><rect x="140" y="156" width="298" height="105" rx="8" fill="#202744"/><path d="M154 180H424M154 205H424M154 230H424" stroke="#384260" opacity=".7"/><path d="M154 232C176 231 191 228 213 214S249 226 271 196S303 174 327 184S376 161 421 174" stroke="#bba7ff" stroke-width="3.5" fill="none"/><path d="M154 232C176 231 191 228 213 214S249 226 271 196S303 174 327 184S376 161 421 174V248H154Z" fill="#7b75f833"/></svg>';
-case 1:return base+'<rect x="122" y="18" width="126" height="282" rx="24" fill="#eff9f3" stroke="#224b40" stroke-width="5"/><rect x="253" y="49" width="111" height="238" rx="22" fill="#204c45" stroke="#14382e" stroke-width="5"/><text x="139" y="57" fill="#286857" font-family="Arial" font-size="12" font-weight="700">calme.</text><circle cx="184" cy="137" r="48" fill="#d7ede4"/><circle cx="184" cy="137" r="34" fill="#aeccc0"/><circle cx="184" cy="137" r="20" fill="#69a38d"/><path d="M146 202H225M161 216H210" stroke="#6d8f7f" stroke-width="4" stroke-linecap="round"/><rect x="144" y="251" width="82" height="23" rx="11" fill="#286857"/><circle cx="308" cy="129" r="34" fill="#548c75"/><path d="M280 184H338M282 200H334M290 217H326" stroke="#cce8d8" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/></svg>';
-case 2:return base+'<rect x="50" y="32" width="390" height="252" rx="12" fill="#f4f8ff" stroke="#526fb1" stroke-width="2"/><rect x="50" y="32" width="390" height="30" rx="12" fill="#223d74"/><text x="68" y="51" fill="#fff" font-family="Arial" font-size="11" font-weight="700">SALMUS</text><rect x="65" y="76" width="75" height="195" rx="6" fill="#dce7fd"/><path d="M77 91H125M77 112H116M77 133H125M77 155H112" stroke="#8ba3d3" stroke-width="5" stroke-linecap="round"/><rect x="155" y="76" width="270" height="58" rx="7" fill="#dce7fd"/><path d="M169 93H268M169 107H232" stroke="#748ec3" stroke-width="5" stroke-linecap="round"/><rect x="155" y="145" width="129" height="115" rx="7" fill="#e0eaff"/><rect x="296" y="145" width="129" height="115" rx="7" fill="#e0eaff"/><path d="M168 167H242M168 184H226M168 201H249M309 167H385M309 184H391M309 201H368" stroke="#7e9ad8" stroke-width="5" stroke-linecap="round"/></svg>';
-default:return base+'<rect x="110" y="15" width="270" height="290" rx="16" fill="#fff9f0" stroke="#b35a50" stroke-width="2"/><rect x="110" y="15" width="270" height="46" rx="16" fill="#b64c43"/><text x="129" y="44" fill="#fff" font-size="22" font-family="Arial" font-weight="bold">Pokédex</text><rect x="127" y="76" width="236" height="26" rx="6" fill="#f2e2d3"/><text x="138" y="92" fill="#aa8d7d" font-size="10" font-family="Arial">Pesquisar coleção</text><g fill="#f1dfcd"><rect x="127" y="114" width="110" height="76" rx="8"/><rect x="253" y="114" width="110" height="76" rx="8"/><rect x="127" y="202" width="110" height="76" rx="8"/><rect x="253" y="202" width="110" height="76" rx="8"/></g><g fill="#bf7769"><circle cx="182" cy="150" r="21"/><circle cx="307" cy="150" r="19"/><circle cx="182" cy="237" r="22"/><circle cx="307" cy="237" r="20"/></g><g fill="#fff6ea"><circle cx="182" cy="150" r="7"/><circle cx="307" cy="150" r="7"/><circle cx="182" cy="237" r="7"/><circle cx="307" cy="237" r="7"/></g></svg>'}}
-function setProject(i,focus=false){index=(i+projects.length)%projects.length;let d=projects[index];tabs.forEach((tab,n)=>{tab.setAttribute('aria-selected',String(n===index));tab.tabIndex=n===index?0:-1});if(focus)tabs[index].focus();panel.setAttribute('aria-labelledby',tabs[index].id);$('#projectTitle').textContent=d.title;$('#projectCategory').textContent=d.category;$('#projectStatus').textContent=d.status;$('#projectDescription').textContent=d.description;$('#projectContribution').textContent=d.contribution;$('#projectNote').textContent=d.note;scene.dataset.project=String(index);$('#sceneGraphic').innerHTML=illustration(index);$('#projectTags').replaceChildren(...d.tags.map(text=>{let li=document.createElement('li');li.textContent=text;return li}));let link=$('#projectLink');link.hidden=!d.url;if(d.url)link.href=d.url;else link.removeAttribute('href');$('#projectCount').textContent=String(index+1).padStart(2,'0')+' / 04';panel.classList.remove('animating');void panel.offsetWidth;panel.classList.add('animating')}
-tabs.forEach((tab,i)=>{tab.addEventListener('click',()=>setProject(i));tab.addEventListener('keydown',e=>{let target=e.key==='ArrowRight'?index+1:e.key==='ArrowLeft'?index-1:e.key==='Home'?0:e.key==='End'?projects.length-1:null;if(target!==null){e.preventDefault();setProject(target,true)}})});$('#prev').addEventListener('click',()=>setProject(index-1));$('#next').addEventListener('click',()=>setProject(index+1));let sx=null,sy=null;scene.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY},{passive:true});scene.addEventListener('pointerup',e=>{if(sx!==null&&Math.abs(e.clientX-sx)>65&&Math.abs(e.clientX-sx)>Math.abs(e.clientY-sy)*1.6)setProject(index+(e.clientX<sx?1:-1));sx=sy=null},{passive:true});scene.addEventListener('pointercancel',()=>{sx=sy=null});scene.addEventListener('pointermove',e=>{if(paused||e.pointerType!=='mouse')return;let r=scene.getBoundingClientRect();scene.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*12+'deg');scene.style.setProperty('--rx',(-((e.clientY-r.top)/r.height-.5)*10)+'deg')},{passive:true});scene.addEventListener('pointerleave',()=>{scene.style.setProperty('--rx','0deg');scene.style.setProperty('--ry','0deg')});setProject(0);$('#year').textContent=new Date().getFullYear();
+  'use strict';
+
+  const { projects, email } = window.PORTFOLIO;
+  const cases = document.getElementById('case-studies');
+  const dialog = document.getElementById('case-dialog');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = window.matchMedia('(hover: hover) and (pointer: fine)');
+  const escape = value => String(value).replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+  const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
+  const tags = values => values.map(tag => `<span>${escape(tag)}</span>`).join('');
+  const phoneHeader = `<div class="mock-status"><span>9:41</span><span>••• ▰</span></div><div class="mock-brand">${icon('leaf')}Calme</div>`;
+  const previews = {
+    calme: `<div class="phone phone-welcome">${phoneHeader}
+      <span class="mock-pill">UM ESPAÇO PARA VOCÊ</span>
+      <div class="mock-art"><div class="mock-ripple"><span>${icon('leaf')}</span></div></div>
+      <div class="mock-heading">Mais calma.<br>No seu tempo.</div>
+      <p class="mock-copy">Conheça suas emoções e encontre pequenas formas de lidar com a ansiedade social.</p>
+      <div class="mock-dots"><i></i><i></i><i></i><i></i></div>
+      <span class="mock-button">Conhecer o Calme</span><span class="mock-text-link">Já tenho uma conta</span>
+      <span class="mock-support">Preciso de apoio agora</span>
+    </div><div class="phone phone-motive">${phoneHeader}
+      <span class="mock-pill">COMECE DO SEU JEITO</span>
+      <div class="mock-heading">O que te trouxe<br>até aqui?</div>
+      <p class="mock-copy">Escolha o que faz sentido para você agora.</p>
+      <div class="mock-choice selected"><i></i>Entender meus sentimentos</div>
+      <div class="mock-choice"><i></i>Aprender a lidar com a ansiedade</div>
+      <div class="mock-choice"><i></i>Dar pequenos passos sociais</div>
+      <span class="mock-button">Continuar</span><span class="mock-text-link">Prefiro explorar primeiro</span>
+      <span class="mock-support">Preciso de apoio agora</span>
+    </div>`,
+    pokedex: `<div class="pokedex-window"><div class="app-chrome"><i></i><i></i><i></i><span>Pokédex · .NET MAUI</span></div>
+      <div class="poke-content"><div class="poke-header"><strong>Minha Pokédex</strong><span class="poke-new">+ Novo</span></div>
+      <p class="poke-caption">Descubra, cadastre e monte sua coleção.</p>
+      <div class="poke-search">Buscar por nome ou poder <span>⌕</span></div>
+      <p class="poke-filter">Todos os tipos · Dados de exemplo</p>
+      ${[
+        { number: '001', name: 'Bulbasaur', type: 'Grama', color: '' },
+        { number: '002', name: 'Pikachu', type: 'Elétrico', color: 'electric' },
+        { number: '003', name: 'Squirtle', type: 'Água', color: 'water' }
+      ].map(pokemon => `<div class="poke-row"><span class="poke-thumb ${pokemon.color}"><i class="poke-ball"></i></span><div class="poke-detail"><span>REGISTRO ${pokemon.number}</span><strong>${pokemon.name}</strong><b class="poke-type ${pokemon.color}">${pokemon.type}</b></div></div>`).join('')}
+      </div></div><div class="database-label">${icon('database')}SQLite · Dados locais</div>`
+  };
+
+  cases.innerHTML = projects.map(project => `<article class="case-study reveal" id="projeto-${escape(project.id)}">
+    <button type="button" class="case-visual ${escape(project.id)}-preview" data-case="${escape(project.id)}" aria-label="Ver estudo de caso: ${escape(project.title)}">
+      <span class="preview-caption">${project.id === 'calme' ? 'CALME / ONBOARDING' : 'POKÉDEX / COLEÇÃO'}</span>
+      <div class="scene" aria-hidden="true">${previews[project.id] || ''}</div>
+      <span class="preview-cue" aria-hidden="true">Explorar projeto ${icon('arrow')}</span>
+    </button>
+    <div class="case-body"><p class="case-index"><span>${escape(project.number)}</span><span>${escape(project.label)}</span></p>
+      <h3>${escape(project.title)}</h3><p class="case-subtitle">${escape(project.subtitle)}</p>
+      <p class="case-description">${escape(project.description)}</p>
+      <div class="case-role"><span>MINHA CONTRIBUIÇÃO</span><p>${escape(project.role)}</p></div>
+      <div class="tags">${tags(project.tags)}</div>
+      <div class="case-actions"><button type="button" class="case-action" data-case="${escape(project.id)}">Ver estudo de caso ${icon('arrow')}</button>
+      ${project.repository ? `<a class="case-code" href="${escape(project.repository)}" target="_blank" rel="noopener noreferrer" aria-label="Ver código de ${escape(project.title)}">${icon('github')}Código</a>` : ''}</div>
+    </div></article>`).join('');
+
+  let previousFocus;
+  cases.addEventListener('click', event => {
+    const trigger = event.target.closest('[data-case]');
+    if (!trigger) return;
+    const project = projects.find(item => item.id === trigger.dataset.case);
+    if (!project) return;
+    previousFocus = trigger;
+    const setText = (id, text) => { document.getElementById(id).textContent = text; };
+    setText('dialog-label', `PROJETO ${project.number} / ${project.title}`);
+    setText('dialog-type', project.type);
+    setText('dialog-title', project.title);
+    setText('dialog-summary', project.subtitle);
+    setText('dialog-context', project.context);
+    setText('dialog-contribution', project.contribution);
+    setText('dialog-scope', project.scope);
+    document.getElementById('dialog-facts').innerHTML = `<div><dt>Minha atuação</dt><dd>${escape(project.role)}</dd></div><div><dt>Foco do projeto</dt><dd>${escape(project.focus)}</dd></div>`;
+    document.getElementById('dialog-features').innerHTML = project.features.map(feature => `<li>${escape(feature)}</li>`).join('');
+    document.getElementById('dialog-decisions').innerHTML = project.decisions.map(decision => `<div class="decision-item"><h4>${escape(decision.title)}</h4><p>${escape(decision.text)}</p></div>`).join('');
+    document.getElementById('dialog-tags').innerHTML = tags(project.tags);
+    const repository = document.getElementById('dialog-repository');
+    repository.hidden = !project.repository;
+    if (project.repository) repository.href = project.repository;
+    else repository.removeAttribute('href');
+    dialog.showModal();
+    dialog.scrollTop = 0;
+    document.body.classList.add('dialog-open');
+    document.getElementById('dialog-close').focus({ preventScroll: true });
+  });
+  document.getElementById('dialog-close').addEventListener('click', () => dialog.close());
+  dialog.addEventListener('click', event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right || event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  dialog.addEventListener('close', () => {
+    document.body.classList.remove('dialog-open');
+    previousFocus?.focus({ preventScroll: true });
+  });
+
+  const menu = document.querySelector('.menu-toggle');
+  const navigation = document.getElementById('main-nav');
+  const closeMenu = () => {
+    menu.setAttribute('aria-expanded', 'false');
+    menu.setAttribute('aria-label', 'Abrir menu');
+    navigation.classList.remove('open');
+  };
+  menu.addEventListener('click', () => {
+    const open = menu.getAttribute('aria-expanded') !== 'true';
+    menu.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-label', open ? 'Fechar menu' : 'Abrir menu');
+    navigation.classList.toggle('open', open);
+  });
+  navigation.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+  document.addEventListener('click', event => {
+    if (!event.target.closest('.navigation')) closeMenu();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      menu.focus();
+    }
+  });
+  window.matchMedia('(max-width: 600px)').addEventListener('change', closeMenu);
+
+  let toastTimeout;
+  const toast = message => {
+    const element = document.getElementById('toast');
+    element.textContent = message;
+    element.classList.add('visible');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => element.classList.remove('visible'), 4000);
+  };
+  document.getElementById('copy-email').addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(email);
+      toast('E-mail copiado. Vamos conversar!');
+    } catch { toast(`Meu e-mail: ${email}`); }
+  });
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  const header = document.querySelector('.site-header');
+  let scrollFrame;
+  const updateHeader = () => {
+    header.classList.toggle('scrolled', window.scrollY > 24);
+    scrollFrame = null;
+  };
+  window.addEventListener('scroll', () => {
+    if (!scrollFrame) scrollFrame = requestAnimationFrame(updateHeader);
+  }, { passive: true });
+  updateHeader();
+
+  const revealElements = document.querySelectorAll('.case-study, .section-heading, .about-layout > div, .knowledge-grid > article, .contact-layout, .contact-links');
+  revealElements.forEach(element => element.classList.add('reveal'));
+  const visibleCards = new Set();
+  const syncMotion = () => {
+    visibleCards.forEach(card => card.classList.toggle('is-in-view', !reducedMotion.matches && !document.hidden));
+    if (reducedMotion.matches) {
+      document.documentElement.classList.remove('motion-ready');
+      document.querySelectorAll('.scene').forEach(scene => {
+        scene.style.removeProperty('--rx');
+        scene.style.removeProperty('--ry');
+      });
+    }
+  };
+  if ('IntersectionObserver' in window) {
+    const revealObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        revealObserver.unobserve(entry.target);
+      }
+    }), { threshold: 0.08, rootMargin: '0px 0px -25px 0px' });
+    revealElements.forEach(element => revealObserver.observe(element));
+    if (!reducedMotion.matches) document.documentElement.classList.add('motion-ready');
+
+    const cardObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (entry.isIntersecting) visibleCards.add(entry.target);
+      else {
+        visibleCards.delete(entry.target);
+        entry.target.classList.remove('is-in-view');
+      }
+      syncMotion();
+    }), { threshold: 0.05 });
+    document.querySelectorAll('.case-study').forEach(card => cardObserver.observe(card));
+
+    const navigationObserver = new IntersectionObserver(entries => entries.forEach(entry => {
+      if (!entry.isIntersecting) return;
+      navigation.querySelectorAll('a').forEach(link => {
+        const current = link.hash === `#${entry.target.id}`;
+        link.classList.toggle('current', current);
+        if (current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
+      });
+    }), { rootMargin: '-15% 0px -65% 0px', threshold: 0 });
+    document.querySelectorAll('main > section[id]:not(#inicio)').forEach(section => navigationObserver.observe(section));
+  }
+  reducedMotion.addEventListener('change', syncMotion);
+  document.addEventListener('visibilitychange', syncMotion);
+
+  document.querySelectorAll('.case-visual').forEach(visual => {
+    const scene = visual.querySelector('.scene');
+    let pointerFrame;
+    visual.addEventListener('pointermove', event => {
+      if (reducedMotion.matches || !finePointer.matches || event.pointerType !== 'mouse') return;
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      const { clientX, clientY } = event;
+      pointerFrame = requestAnimationFrame(() => {
+        const rect = visual.getBoundingClientRect();
+        scene.style.setProperty('--rx', `${((clientY - rect.top) / rect.height - 0.5) * -4}deg`);
+        scene.style.setProperty('--ry', `${((clientX - rect.left) / rect.width - 0.5) * 5}deg`);
+      });
+    }, { passive: true });
+    visual.addEventListener('pointerleave', () => {
+      if (pointerFrame) cancelAnimationFrame(pointerFrame);
+      scene.style.removeProperty('--rx');
+      scene.style.removeProperty('--ry');
+    });
+  });
 })();

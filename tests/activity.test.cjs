@@ -1,5 +1,5 @@
 const assert = require('node:assert/strict');
-const {normalizeEvents} = require('../assets/activity.js');
+const {normalizeEvents} = require('../assets/prisma-activity-v1.js');
 const events = [
  {id:'a', public:true,type:'PushEvent',repo:{name:'EzequielCruz4/PokedexMAUI'},created_at:'2026-12-29T10:00:00Z'},
  {id:'b', public:false,type:'PushEvent',repo:{name:'EzequielCruz4/Cruix'},created_at:'2026-12-29T11:00:00Z'},
