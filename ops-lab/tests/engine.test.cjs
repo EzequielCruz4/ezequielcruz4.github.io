@@ -1,0 +1,17 @@
+const assert=require('node:assert/strict'),eng=require('../assets/engine.js'),data=require('../assets/data.js');
+const c=eng.canonicalize(data);const all=c.records;const m=eng.metrics(all);
+assert.equal(c.rawCount,31);assert.equal(c.eligible,31);assert.equal(c.collapsed,7);assert.equal(all.length,24);
+assert.equal(all.find(r=>r.id==='AC-003').status,'Concluída');assert.equal(all.find(r=>r.id==='AC-001').version,2);
+assert.equal(new Set(all.map(r=>r.id)).size,24);
+assert.equal(m.total,m.open+m.closed+m.canceled);assert.equal(m.open,m.overdue+m.today+m.future+m.noDue);assert.equal(m.incidents,18);
+assert.equal(m.overdue,7);assert.equal(m.today,3);assert.equal(m.noDue,1);assert.equal(m.noResponsible,1);assert.equal(m.closed,5);assert.equal(m.canceled,2);assert.equal(m.onTime,3);assert.equal(m.closedWithDue,5);
+assert.equal(eng.classify(all.find(r=>r.id==='AC-002')),'Vence hoje');assert.equal(eng.classify(all.find(r=>r.id==='AC-021')),'Cancelada');
+const f=eng.filter(all,{area:'Produção',from:'2027-01-04',to:'2027-01-13',status:'Aberta'});
+assert.deepEqual(f.map(x=>x.id),['AC-002','AC-012','AC-024']);assert.throws(()=>eng.filter(all,{from:'2027-01-16',to:'2027-01-15'}),/Período inválido/);
+const groups=eng.draftGroups(all);assert.equal(groups.total,m.overdue);assert.equal(groups.blocked[0].id,'AC-015');assert.equal(groups.groups.reduce((s,g)=>s+g.actions.length,0),6);assert.ok(groups.groups.every(g=>g.text.includes('NÃO ENVIADO')));
+assert.equal(eng.groupArea(all).reduce((s,g)=>s+g.total,0),24);assert.ok(eng.groupArea(all).every(g=>g.total===g.overdue+g.today+g.future+g.noDue+g.closed+g.canceled));
+assert.equal(eng.csvCell('=1+1'),'"\'=1+1"');assert.equal(eng.csvCell('  @SUM(A1)'),'"\'  @SUM(A1)"');assert.equal(eng.csvCell('a"b'),'"a""b"');
+assert.equal(eng.csv(f).trim().split('\r\n').length,4);
+const copy={...data[0],updatedAt:'2027-01-16T10:00:00Z',version:3};assert.equal(eng.canonicalize([...data,copy]).excludedFuture,1);assert.throws(()=>eng.canonicalize([...data,{...data[0],title:'Outro'}]),/conflitantes/);
+assert.equal(eng.validDate('2027-02-30'),false);assert.deepEqual(eng.metrics([]).onTimeRate,null);
+console.log('OpsLens: 27 verificações determinísticas aprovadas.');

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>OpsLens | Reprodução técnica</title><link rel="stylesheet" href="../assets/style.css"></head>
+<body><a class="skip" href="#conteudo">Pular para o conteúdo</a><header class="top"><div class="shell nav"><a class="back" href="../">‹ Voltar ao OpsLens</a><a class="brand" href="../">Ops<span>Lens</span><small>LAB</small></a><a class="methodlink" href="#automate">Automate</a></div></header>
+<main id="conteudo" class="shell" style="padding:48px 0 70px;max-width:940px">
+<p class="eyebrow">DOCUMENTAÇÃO / REPRODUÇÃO</p><h1>Do laboratório ao fluxo.</h1><p class="sub">O painel é funcional em JavaScript. Este guia permite reproduzir seus critérios em ferramentas Microsoft com os mesmos dados fictícios. Os conectores, consultas M/DAX e fluxos não foram executados ou homologados nesses produtos.</p>
+<p><a class="outline" href="../data/revisoes.csv" download>Baixar base CSV</a> <a class="outline" href="regras.md">Contrato dos dados</a></p>
+<section><h2>01 · Power Query</h2><p>Baixe o CSV, abra o Power BI Desktop, crie uma Consulta em Branco e abra o Editor Avançado. Ajuste o caminho do CSV na variável Fonte. Nomeie a consulta de saída <strong>Acoes</strong> e carregue o resultado. O corte é 15/01/2027.</p><p>O resultado esperado são 24 ações únicas em 18 incidentes; o CSV contém 31 revisões. A consulta rejeita conflitos no mesmo ID/versão.</p><p><a href="power-query.m" download>Baixar código M</a></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10172b;border:1px solid #2b3654;border-radius:12px;padding:18px;font-size:.85rem;line-height:1.65"><code>// Ajuste somente o caminho do CSV. Nomeie a consulta de saída como Acoes.
+let
+    Ref = #date(2027, 1, 15),
+    Fonte = Csv.Document(File.Contents(&quot;C:\OpsLens\revisoes.csv&quot;), [Delimiter=&quot;,&quot;, Encoding=65001, QuoteStyle=QuoteStyle.Csv]),
+    Cabecalho = Table.PromoteHeaders(Fonte, [PromoteAllScalars=true]),
+    DataISO = (valor as nullable text) as nullable date =&gt;
+        if valor = null or valor = &quot;&quot; then null else Date.FromText(valor, [Format=&quot;yyyy-MM-dd&quot;, Culture=&quot;en-US&quot;]),
+    Tipos = Table.TransformColumns(Cabecalho, {
+        {&quot;version&quot;, each Int64.From(_, &quot;en-US&quot;), Int64.Type},
+        {&quot;updatedAt&quot;, each DateTimeZone.FromText(_, [Culture=&quot;en-US&quot;]), type datetimezone},
+        {&quot;openedAt&quot;, DataISO, type nullable date},
+        {&quot;dueAt&quot;, DataISO, type nullable date},
+        {&quot;closedAt&quot;, DataISO, type nullable date},
+        {&quot;responsible&quot;, each if _ = null then &quot;&quot; else Text.Trim(_), type text}
+    }),
+    Elegiveis = Table.SelectRows(Tipos, each [openedAt] &lt;= Ref and
+        Date.From(DateTimeZone.RemoveZone(DateTimeZone.SwitchZone([updatedAt], 0))) &lt;= Ref),
+    SemDuplicatas = Table.Distinct(Elegiveis),
+    Revisoes = Table.Group(SemDuplicatas, {&quot;id&quot;, &quot;version&quot;}, {{&quot;Qtde&quot;, each Table.RowCount(_), Int64.Type}}),
+    Conflitos = Table.SelectRows(Revisoes, each [Qtde] &gt; 1),
+    Conferido = if Table.RowCount(Conflitos) &gt; 0 then error &quot;Revisões conflitantes: interrompa a atualização.&quot; else SemDuplicatas,
+    PorAcao = Table.Group(Conferido, {&quot;id&quot;}, {{&quot;Linha&quot;, each Table.FirstN(Table.Sort(_, {{&quot;updatedAt&quot;, Order.Descending}, {&quot;version&quot;, Order.Descending}}), 1)}}),
+    Campos = List.RemoveItems(Table.ColumnNames(Conferido), {&quot;id&quot;}),
+    Acoes = Table.ExpandTableColumn(PorAcao, &quot;Linha&quot;, Campos, Campos),
+    Prazo = Table.AddColumn(Acoes, &quot;prazo&quot;, each
+        if [status] = &quot;Concluída&quot; then &quot;Concluída&quot;
+        else if [status] = &quot;Cancelada&quot; then &quot;Cancelada&quot;
+        else if [dueAt] = null then &quot;Sem prazo&quot;
+        else if [dueAt] &lt; Ref then &quot;Em atraso&quot;
+        else if [dueAt] = Ref then &quot;Vence hoje&quot;
+        else &quot;No prazo&quot;, type text)
+in
+    Prazo
+</code></pre></section>
+<section><h2>02 · DAX e relatório</h2><p>Crie cada medida separadamente. Use segmentações de openedAt (intervalo), area, status e prazo; cartões de indicadores e gráfico de barras empilhadas com área no eixo e contagem de ações por prazo. Configure a taxa como percentual (valor vazio quando não houver denominador). Ambas as medidas de reconciliação devem resultar em zero.</p><p>Sem filtros: 24 ações, 18 incidentes, 17 ativas, 7 atrasadas, 3 vencendo hoje, 6 no prazo, 1 sem prazo, 5 concluídas, 2 canceladas, 60% no prazo.</p><p><a href="indicadores.dax" download>Baixar medidas DAX</a></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10172b;border:1px solid #2b3654;border-radius:12px;padding:18px;font-size:.85rem;line-height:1.65"><code>// Crie cada medida individualmente em Acoes. Filtros do relatório são preservados.
+Ações = COALESCE(DISTINCTCOUNT(&#x27;Acoes&#x27;[id]), 0)
+
+Incidentes = COALESCE(DISTINCTCOUNT(&#x27;Acoes&#x27;[incidentId]), 0)
+
+Ativas = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[status] IN {&quot;Aberta&quot;, &quot;Em andamento&quot;}))
+
+Em atraso = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[prazo] = &quot;Em atraso&quot;))
+
+Vence hoje = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[prazo] = &quot;Vence hoje&quot;))
+
+Sem prazo = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[prazo] = &quot;Sem prazo&quot;))
+
+No prazo (ativas) = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[prazo] = &quot;No prazo&quot;))
+
+Concluídas = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[status] = &quot;Concluída&quot;))
+
+Canceladas = CALCULATE([Ações], KEEPFILTERS(&#x27;Acoes&#x27;[status] = &quot;Cancelada&quot;))
+
+Concluídas com prazo = CALCULATE([Ações],
+    FILTER(&#x27;Acoes&#x27;, &#x27;Acoes&#x27;[status] = &quot;Concluída&quot; &amp;&amp; NOT ISBLANK(&#x27;Acoes&#x27;[dueAt])))
+
+Concluídas no prazo = CALCULATE([Ações],
+    FILTER(&#x27;Acoes&#x27;, &#x27;Acoes&#x27;[status] = &quot;Concluída&quot; &amp;&amp;
+        NOT ISBLANK(&#x27;Acoes&#x27;[dueAt]) &amp;&amp; NOT ISBLANK(&#x27;Acoes&#x27;[closedAt]) &amp;&amp;
+        &#x27;Acoes&#x27;[closedAt] &lt;= &#x27;Acoes&#x27;[dueAt]))
+
+Taxa no prazo = DIVIDE([Concluídas no prazo], [Concluídas com prazo])
+
+Bloqueadas sem responsável = CALCULATE([Ações],
+    FILTER(&#x27;Acoes&#x27;, &#x27;Acoes&#x27;[prazo] = &quot;Em atraso&quot; &amp;&amp;
+        LEN(TRIM(COALESCE(&#x27;Acoes&#x27;[responsible], &quot;&quot;))) = 0))
+
+Reconciliação de status = [Ações] - [Ativas] - [Concluídas] - [Canceladas]
+
+Reconciliação de prazo = [Ativas] - [Em atraso] - [Vence hoje] - [No prazo (ativas)] - [Sem prazo]
+</code></pre></section>
+<section id="automate"><h2>03 · Power Automate</h2><p>Modelo semântico de teste, gatilho manual, consulta de ações atrasadas, bloqueio de lacunas e agrupamento por responsável. O fluxo termina em rascunhos no histórico: sem e-mail, Teams ou qualquer envio. Esta reprodução exige as ferramentas, permissões e configuração de um ambiente de teste.</p><p><a href="fluxo.md" download>Baixar roteiro com expressões</a></p><pre style="white-space:pre-wrap;overflow-wrap:anywhere;background:#10172b;border:1px solid #2b3654;border-radius:12px;padding:18px;font-size:.85rem;line-height:1.65"><code># Power Automate — rascunho de acompanhamento, sem envio
+
+Pré-requisito: publicar **apenas os dados sintéticos** de OpsLens em um espaço de trabalho de teste do Power BI, com a consulta Acoes reproduzida. Conector Power BI e acesso ao modelo semântico são necessários. Este procedimento é demonstrativo, não executado nem homologado no Power Automate.
+
+1. Gatilho manual, sem agendamento.
+2. Ação Power BI **Executar uma consulta em um conjunto de dados**, renomeada para Consultar_Acoes. Selecione o espaço/modelo de teste e cole a consulta:
+
+```dax
+EVALUATE
+SELECTCOLUMNS(
+    FILTER(&#x27;Acoes&#x27;, &#x27;Acoes&#x27;[prazo] = &quot;Em atraso&quot;),
+    &quot;ID&quot;, &#x27;Acoes&#x27;[id],
+    &quot;Titulo&quot;, &#x27;Acoes&#x27;[title],
+    &quot;Area&quot;, &#x27;Acoes&#x27;[area],
+    &quot;Responsavel&quot;, COALESCE(&#x27;Acoes&#x27;[responsible], &quot;&quot;),
+    &quot;Vencimento&quot;, FORMAT(&#x27;Acoes&#x27;[dueAt], &quot;yyyy-MM-dd&quot;)
+)
+ORDER BY [ID]
+```
+
+A saída esperada da consulta são sete ações, incluindo uma sem responsável. Se quiser reproduzir um filtro adicional, inclua-o no FILTER em DAX. Exemplo: área Produção com abertura entre 04/01 e 13/01: `&amp;&amp; &#x27;Acoes&#x27;[area]=&quot;Produção&quot; &amp;&amp; &#x27;Acoes&#x27;[openedAt]&gt;=DATE(2027,1,4) &amp;&amp; &#x27;Acoes&#x27;[openedAt]&lt;=DATE(2027,1,13)`.
+
+3. Compose **Linhas**:
+
+```
+coalesce(body(&#x27;Consultar_Acoes&#x27;)?[&#x27;firstTableRows&#x27;],json(&#x27;[]&#x27;))
+```
+
+Confira o histórico de uma execução manual: a tabela de linhas deve existir, e as chaves selecionadas devem ser `[ID]`, `[Titulo]`, `[Area]`, `[Responsavel]` e `[Vencimento]`. Não trate ausência de saída válida como lote zero. Antes de seguir, Condição: `not(equals(body(&#x27;Consultar_Acoes&#x27;)?[&#x27;firstTableRows&#x27;],null))`; ramo falso: Terminar, Failed.
+
+4. Operação **Selecionar** IDs, nome Selecionar_IDs, From = `outputs(&#x27;Linhas&#x27;)`, mapeamento ID = `item()?[&#x27;[ID]&#x27;]`. Compose IDs_unicos:
+
+```
+union(body(&#x27;Selecionar_IDs&#x27;),body(&#x27;Selecionar_IDs&#x27;))
+```
+
+5. Filter array **Sem_responsavel**: From = `outputs(&#x27;Linhas&#x27;)`; modo avançado:
+
+```
+@empty(trim(coalesce(item()?[&#x27;[Responsavel]&#x27;],&#x27;&#x27;)))
+```
+
+Filter array **Elegiveis**, mesma origem:
+
+```
+@not(empty(trim(coalesce(item()?[&#x27;[Responsavel]&#x27;],&#x27;&#x27;))))
+```
+
+6. Condição de reconciliação (expressão fx); se falso, Terminar Failed, sem qualquer envio:
+
+```
+and(equals(length(outputs(&#x27;IDs_unicos&#x27;)),length(outputs(&#x27;Linhas&#x27;))),equals(add(length(body(&#x27;Elegiveis&#x27;)),length(body(&#x27;Sem_responsavel&#x27;))),length(outputs(&#x27;Linhas&#x27;))))
+```
+
+7. Operação Selecionar **Selecionar_responsaveis**: From = `body(&#x27;Elegiveis&#x27;)`; mapeamento Responsavel = `item()?[&#x27;[Responsavel]&#x27;]`. Compose **Responsaveis_unicos**:
+
+```
+union(body(&#x27;Selecionar_responsaveis&#x27;),body(&#x27;Selecionar_responsaveis&#x27;))
+```
+
+8. Apply to each **Para_cada_responsavel** = `outputs(&#x27;Responsaveis_unicos&#x27;)`. Dentro:
+   - Filter array **Acoes_do_responsavel**, From = `body(&#x27;Elegiveis&#x27;)`, modo avançado:
+```
+@equals(item()?[&#x27;[Responsavel]&#x27;],items(&#x27;Para_cada_responsavel&#x27;)?[&#x27;Responsavel&#x27;])
+```
+   - Compose **Resumo**:
+```
+concat(&#x27;Equipe: &#x27;,items(&#x27;Para_cada_responsavel&#x27;)?[&#x27;Responsavel&#x27;],&#x27; | Ações em atraso: &#x27;,string(length(body(&#x27;Acoes_do_responsavel&#x27;))),&#x27; | Corte: 15/01/2027&#x27;)
+```
+   - Compose **Rascunho** = `body(&#x27;Acoes_do_responsavel&#x27;)`; exiba apenas no histórico da execução de teste.
+9. Fora do loop, Compose **Bloqueadas** = `body(&#x27;Sem_responsavel&#x27;)`; compare com o relatório. Esperado: 7 total, 6 elegíveis, 1 bloqueada (AC-015), zero IDs duplicados. Nenhuma ação de e-mail, Teams, publicação ou envio deve ser adicionada.
+
+Em uso real, seriam necessários contrato de dados, autorização dos destinatários, política de acesso e homologação em ambiente de teste. Aqui o fluxo termina com a prévia do rascunho.
+</code></pre></section>
+<section><h2>04 · Evidência e limites</h2><p>As regras do motor JavaScript foram testadas com Node sem dependências. Execute <code>node tests/engine.test.cjs</code> na raiz do projeto. Nenhum acesso corporativo, dado real ou envio foi utilizado.</p><p><a class="outline" href="../">Voltar ao painel</a></p></section>
+</main><footer><div class="shell"><span>OpsLens · Dados sintéticos</span><a href="../">Laboratório</a></div></footer></body></html>

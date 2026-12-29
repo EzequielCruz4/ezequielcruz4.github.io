@@ -1,0 +1,13 @@
+const assert=require('node:assert/strict'),fs=require('node:fs'),path=require('node:path');
+const root=path.join(__dirname,'..'),h=fs.readFileSync(path.join(root,'index.html'),'utf8'),js=fs.readFileSync(path.join(root,'assets/prisma-v3.js'),'utf8'),trajectory=fs.readFileSync(path.join(root,'assets/trajectory-v1.js'),'utf8');
+new Function(js);new Function(trajectory);
+const ids=[...h.matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);assert.equal(new Set(ids).size,ids.length);
+const targets=[...h.matchAll(/href="#([^"]+)"/g)].map(m=>m[1]);assert(targets.every(t=>ids.includes(t)));
+assert.equal((h.match(/data-project="\d+"/g)||[]).length,4);
+assert.equal((js.match(/\{title:'[^']+'/g)||[]).length,4);
+assert.equal((h.match(/id="mile-\d+"/g)||[]).length,6);
+assert.equal((trajectory.match(/\{date:'/g)||[]).length,6);
+for(const target of ['ops-lab/','demos/#cruix','demos/#calme'])assert(js.includes(target));
+assert(!/pok[eé]dex/i.test(h+js));
+for(const p of ['ops-lab/index.html','demos/index.html'])assert(fs.existsSync(path.join(root,p)),'Missing '+p);
+console.log('Prisma: JS válido, 4 projetos, 6 marcos, IDs/âncoras únicos, demos presentes.');

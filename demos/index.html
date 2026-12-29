@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Experimente fluxos ilustrativos de Cruix e Calme, projetos de Ezequiel Cruz.">
+<meta name="theme-color" content="#edf1fe">
+<title>Demonstrações interativas · Ezequiel Cruz</title>
+<link rel="stylesheet" href="demo.css"><script defer src="demo.js"></script>
+</head>
+<body>
+<header><div class="shell top"><a class="back" href="../#projetos">← Voltar ao portfólio</a><a class="wordmark" href="../">ezequiel<span>.</span></a><span class="mono">PRISMA / DEMOS</span></div></header>
+<main class="shell">
+<div class="hero"><div class="hero-text"><p class="mono">01 / EXPERIMENTOS INTERATIVOS</p><h1>Na <em>prática.</em></h1><p>Dois fluxos de produto para experimentar no navegador. Explore as interações, sem instalar nada.</p></div><div class="prism" aria-hidden="true"><i></i><i></i><i></i></div></div>
+<div class="lab-note"><span class="mono">RECONSTITUIÇÃO WEB</span><p>Experiências ilustrativas independentes, não são gravações nem versões oficiais dos aplicativos. Dados fictícios, sem integração e sem persistência.</p></div>
+<nav aria-label="Demonstrações"><a href="#cruix">Cruix <span>↘</span></a><a href="#calme">Calme <span>↘</span></a></nav>
+<section id="cruix" aria-labelledby="cruix-title">
+<div class="heading"><span class="mono">01 — PLANEJAMENTO FINANCEIRO</span><h2 id="cruix-title">Cruix<span>.</span></h2><p>Entenda quanto da próxima receita precisa ser reservado e quanto sobra para usar.</p></div>
+<div class="bank">
+<div class="bank-head"><div class="bank-brand"><span class="xmark" aria-hidden="true">✕</span><div><strong>Cruix</strong><small>Fluxo de caixa · cenário didático</small></div></div><span class="badge">SIMULAÇÃO</span></div>
+<div class="bank-body">
+<div class="bank-main">
+<div class="kpis"><div><span>Disponível hoje</span><strong id="today">R$ 0,00</strong></div><div class="primary-kpi"><span>Livre após receber</span><strong id="free" aria-live="polite">R$ 220,00</strong></div><div><span id="reserveLabel">Compromissos + metas</span><strong id="reserve">R$ 780,00</strong></div></div>
+<div class="chart"><div class="chart-top"><div><h3>Próximos eventos</h3><small>A partir do caixa atual</small></div><div class="legend"><i></i>Saldo projetado</div></div>
+<svg id="flow" viewBox="0 0 420 190" role="img" aria-label="Gráfico de saldo projetado, detalhado na lista abaixo">
+<defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b87ff" stop-opacity=".32"/><stop offset="1" stop-color="#9b87ff" stop-opacity="0"/></linearGradient></defs>
+<g id="grid"></g><rect x="38" y="22" width="0" height="0" fill="transparent"/>
+<path id="area" fill="url(#fill)"/><path id="line" fill="none" stroke="#ae9dff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+<g id="dots"></g><g id="chartlabels"></g>
+</svg>
+</div>
+<div class="event-list" aria-label="Eventos projetados"><div><b>01</b><span>Próxima receita <small>Dia 01 · entrada prevista</small></span><strong class="gain" id="eventIncome">R$ 1.000</strong></div><div><b>02</b><span>Faturas <small>Dia 05 · reservar</small></span><strong id="eventBill">R$ 600</strong></div><div><b>03</b><span>Despesas <small>Dia 08 · reservar</small></span><strong id="eventExpense">R$ 100</strong></div><div><b>04</b><span>Metas <small>Dia 10 · guardar</small></span><strong id="eventGoal">R$ 80</strong></div></div>
+</div>
+<form class="bank-control" id="scenario"><span class="mono">AJUSTE O CENÁRIO</span><h3>Faça a conta.</h3><p>Altere os valores fictícios e acompanhe o saldo e a disponibilidade em tempo real.</p>
+<label for="income">Receita prevista <output id="incomeOut" for="income">R$ 1.000,00</output></label><input type="number" inputmode="decimal" id="income" min="0" max="100000" step=".01" value="1000">
+<label for="bill">Total das faturas <output id="billOut" for="bill">R$ 600,00</output></label><input type="number" inputmode="decimal" id="bill" min="0" max="100000" step=".01" value="600">
+<label for="expense">Outros compromissos <output id="expenseOut" for="expense">R$ 100,00</output></label><input type="number" inputmode="decimal" id="expense" min="0" max="100000" step=".01" value="100">
+<label for="goal">Guardar para metas <output id="goalOut" for="goal">R$ 80,00</output></label><input type="number" inputmode="decimal" id="goal" min="0" max="100000" step=".01" value="80">
+<button type="reset" class="minor">↺ Cenário original</button><p id="scenarioMessage" role="status">Depois de reservar R$ 780,00, sobram R$ 220,00.</p>
+</form></div></div>
+<p class="caption">Fluxo simplificado e ilustrativo: caixa inicial zero, uma entrada prevista e compromissos antes da próxima receita. Sem juros, crédito ou dados reais. Não é recomendação financeira.</p>
+</section>
+<section id="calme" aria-labelledby="calme-title">
+<div class="heading"><span class="mono">02 — EXPERIÊNCIA DE AUTOCUIDADO</span><h2 id="calme-title">Calme<span>.</span></h2><p>Explore as boas-vindas e a respiração guiada, sem criar conta ou registrar informações pessoais.</p></div>
+<div class="calme">
+<div class="calme-inner"><div class="calme-text">
+<span class="mono">PROJETO EM EQUIPE</span><p class="calme-display">Uma pausa<br>no <em>seu ritmo.</em></p><p>O Calme oferece ferramentas de autocuidado, como respiração e check-ins. Aqui você experimenta somente um exercício ilustrativo.</p><div class="calme-features"><i>01</i><span>Boas-vindas sem coleta de dados</span><i>02</i><span>Respiração com pausa opcional</span><i>03</i><span>Movimentos reduzidos</span></div>
+<a class="repo" href="https://github.com/isacGhilardi/Social-Anxiety" target="_blank" rel="noopener">Ver repositório do projeto ↗</a>
+</div><div class="phone" aria-label="Demonstração web de Calme"><div class="phone-top"><strong>calme<span>.</span></strong><span class="mono">DEMO</span></div>
+<div id="welcome"><span class="screen-icon" aria-hidden="true">◎</span><p class="mono">OLÁ!</p><h3>Um espaço para<br>cuidar de si.</h3><p>Experimente uma respiração em seu próprio ritmo. Você pode pausar sempre que quiser.</p><button type="button" id="continue" class="calme-button">Experimentar respiração →</button></div>
+<div id="breath" hidden><div class="breath-header"><button type="button" id="backWelcome" class="back-small">← Voltar</button><span class="mono" id="elapsed">00:00</span></div><div class="breath-visual"><div class="halo" aria-hidden="true"></div><div class="breath-orb" id="breathOrb" aria-hidden="true"></div><div class="breath-text"><strong id="phase">Preparar</strong><span id="count">4 s</span></div></div><div class="breath-readout" aria-live="polite" id="phaseStatus">Pronto para iniciar</div><div class="breath-actions"><button type="button" id="toggle" class="calme-button">Iniciar</button><button type="button" id="resetBreath" class="minor">Reiniciar</button></div><label class="check"><input type="checkbox" id="skipHold"> Pular retenção</label><label class="check"><input type="checkbox" id="reduce"> Reduzir movimento</label></div>
+</div></div></div>
+<p class="caption">Exercício ilustrativo baseado no ritmo documentado do projeto: inspirar 4s, pausa 2s (opcional), expirar 6s. Não é avaliação clínica nem substitui acompanhamento profissional. Se sentir desconforto, pare e respire naturalmente.</p>
+</section>
+<footer><a href="../#projetos">← Voltar aos projetos</a><span class="mono">SEM DADOS REAIS · SEM CONTA</span></footer>
+</main>
+</body></html>

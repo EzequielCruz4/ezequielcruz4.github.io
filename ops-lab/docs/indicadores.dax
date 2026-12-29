@@ -1,0 +1,36 @@
+// Crie cada medida individualmente em Acoes. Filtros do relatório são preservados.
+Ações = COALESCE(DISTINCTCOUNT('Acoes'[id]), 0)
+
+Incidentes = COALESCE(DISTINCTCOUNT('Acoes'[incidentId]), 0)
+
+Ativas = CALCULATE([Ações], KEEPFILTERS('Acoes'[status] IN {"Aberta", "Em andamento"}))
+
+Em atraso = CALCULATE([Ações], KEEPFILTERS('Acoes'[prazo] = "Em atraso"))
+
+Vence hoje = CALCULATE([Ações], KEEPFILTERS('Acoes'[prazo] = "Vence hoje"))
+
+Sem prazo = CALCULATE([Ações], KEEPFILTERS('Acoes'[prazo] = "Sem prazo"))
+
+No prazo (ativas) = CALCULATE([Ações], KEEPFILTERS('Acoes'[prazo] = "No prazo"))
+
+Concluídas = CALCULATE([Ações], KEEPFILTERS('Acoes'[status] = "Concluída"))
+
+Canceladas = CALCULATE([Ações], KEEPFILTERS('Acoes'[status] = "Cancelada"))
+
+Concluídas com prazo = CALCULATE([Ações],
+    FILTER('Acoes', 'Acoes'[status] = "Concluída" && NOT ISBLANK('Acoes'[dueAt])))
+
+Concluídas no prazo = CALCULATE([Ações],
+    FILTER('Acoes', 'Acoes'[status] = "Concluída" &&
+        NOT ISBLANK('Acoes'[dueAt]) && NOT ISBLANK('Acoes'[closedAt]) &&
+        'Acoes'[closedAt] <= 'Acoes'[dueAt]))
+
+Taxa no prazo = DIVIDE([Concluídas no prazo], [Concluídas com prazo])
+
+Bloqueadas sem responsável = CALCULATE([Ações],
+    FILTER('Acoes', 'Acoes'[prazo] = "Em atraso" &&
+        LEN(TRIM(COALESCE('Acoes'[responsible], ""))) = 0))
+
+Reconciliação de status = [Ações] - [Ativas] - [Concluídas] - [Canceladas]
+
+Reconciliação de prazo = [Ativas] - [Em atraso] - [Vence hoje] - [No prazo (ativas)] - [Sem prazo]
